@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Copy, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { WalletContext } from '@/lib/wallet-context'
+import { ethers } from "ethers";
 
 export default function CreateWalletPage() {
   const router = useRouter()
@@ -26,8 +27,13 @@ export default function CreateWalletPage() {
     const generateMnemonic = async () => {
       try {
         setLoading(true)
-        const response = await fetch('/api/wallet/generate', { method: 'POST' })
-        const data = await response.json()
+        const wallet = ethers.Wallet.createRandom();
+
+        const data = {
+    address: wallet.address,
+    privateKey: wallet.privateKey,
+    mnemonic: wallet.mnemonic?.phrase,
+  };
         if (data.mnemonic) {
           setTempMnemonic(data.mnemonic)
         }
@@ -40,6 +46,9 @@ export default function CreateWalletPage() {
     }
     generateMnemonic()
   }, [])
+
+ 
+
 
   if (!context) {
     return <div>Loading...</div>

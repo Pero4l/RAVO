@@ -64,18 +64,46 @@
 
 // export const DEFAULT_NETWORK = NETWORKS.ethereum
 
-import { ethers } from "ethers";
+// import { ethers } from "ethers";
 
 
-const NETWORKS = {
-  sepolia: "https://eth-sepolia.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h",
-  mainnet: "https://eth-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h",
-  polygon: "https://polygon-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h",
-};
+// const NETWORKS = {
+//   sepolia: "https://eth-sepolia.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h",
+//   mainnet: "https://eth-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h",
+//   polygon: "https://polygon-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h",
+// };
 
-function getProvider(network: keyof typeof NETWORKS): ethers.JsonRpcProvider {
-  return new ethers.JsonRpcProvider(NETWORKS[network]);
+// function getProvider(network: keyof typeof NETWORKS): ethers.JsonRpcProvider {
+//   return new ethers.JsonRpcProvider(NETWORKS[network]);
+// }
+
+
+// export { NETWORKS, getProvider };
+
+
+export type Network = 'sepolia' | 'mainnet'
+
+export const DEFAULT_NETWORK: Network = 'sepolia'
+
+export const NETWORKS: Record<Network, {
+  id: Network
+  name: string
+  chainId: number
+  rpcUrl: string
+  symbol: string
+}> = {
+  sepolia: {
+    id: 'sepolia',
+    name: 'Sepolia Testnet',
+    chainId: 11155111,
+    rpcUrl: 'https://eth-sepolia.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h',
+    symbol: 'ETH',
+  },
+  mainnet: {
+    id: 'mainnet',
+    name: 'Ethereum Mainnet',
+    chainId: 1,
+    rpcUrl: 'https://eth-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h',
+    symbol: 'ETH',
+  },
 }
-
-
-export { NETWORKS, getProvider };
