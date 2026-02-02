@@ -20,6 +20,8 @@ export interface WalletContextType {
   privateKey: string | null
   mnemonic: string | null
   isConnected: boolean
+  signer: any | null
+  
   
   // Network State
   currentNetwork: Network

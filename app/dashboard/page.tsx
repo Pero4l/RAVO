@@ -1,9 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useContext } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useContext } from 'react'
 import { Button } from '@/components/ui/button'
 import { WalletHeader } from '@/components/wallet-header'
 import { Card } from '@/components/ui/card'
@@ -30,6 +29,10 @@ export default function DashboardPage() {
   const [copied, setCopied] = useState(false)
   const [balanceUSD, setBalanceUSD] = useState('0')
 
+  if (!context) {
+    return <div>Loading...</div>
+  }
+
   const {
     address,
     isConnected,
@@ -51,28 +54,28 @@ export default function DashboardPage() {
     }
   }, [isConnected, router])
 
-  // Mock ETH to USD conversion (in production, use a real API)
+  // Mock ETH to USD conversion (replace with real API in production)
   useEffect(() => {
-    const ethPrice = 2450 // Mock price
-    setBalanceUSD((parseFloat(balance) * ethPrice).toFixed(2))
+    const ethPrice = 2450
+    setBalanceUSD((parseFloat(balance || '0') * ethPrice).toFixed(2))
   }, [balance])
 
-  if (!context) {
-    return <div>Loading...</div>
-  }
-
-  if (!isConnected || !address) {
+  if (!isConnected || !address || !currentNetwork) {
     return null
   }
 
   const shortenedAddress = `${address.slice(0, 6)}...${address.slice(-4)}`
-  const recentTransactions = transactions.slice(0, 5)
+  const recentTransactions = transactions?.slice(0, 5) ?? []
 
   const handleCopy = () => {
     if (address) {
-      navigator.clipboard.writeText(address)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      try {
+        navigator.clipboard.writeText(address)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      } catch (err) {
+        console.error('Failed to copy address:', err)
+      }
     }
   }
 
@@ -88,14 +91,17 @@ export default function DashboardPage() {
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         {/* Network Selector */}
         <div className="flex gap-2">
-          <Select value={currentNetwork.id} onValueChange={changeNetwork}>
+          <Select
+            value={currentNetwork.id}
+            onValueChange={(id) => changeNetwork(id)}
+          >
             <SelectTrigger className="bg-card border-border text-foreground">
               <SelectValue placeholder="Select Network" />
             </SelectTrigger>
             <SelectContent className="bg-card border-border text-foreground">
-              {availableNetworks.map((net) => (
+              {availableNetworks?.map((net) => (
                 <SelectItem key={net.id} value={net.id}>
-                  {net.icon} {net.name}
+                  {net.icon || null} {net.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -110,7 +116,10 @@ export default function DashboardPage() {
             disabled={balanceLoading || transactionsLoading}
             className="border-border"
           >
-            <RefreshCw size={16} className={balanceLoading ? 'animate-spin' : ''} />
+            <RefreshCw
+              size={16}
+              className={balanceLoading ? 'animate-spin' : ''}
+            />
           </Button>
         </div>
 
@@ -121,13 +130,15 @@ export default function DashboardPage() {
               <p className="text-muted-foreground text-sm mb-2">Total Balance</p>
               <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-bold text-primary">
-                  {balanceLoading ? '...' : parseFloat(balance).toFixed(4)}
+                  {balanceLoading ? '...' : parseFloat(balance || '0').toFixed(4)}
                 </span>
-                <span className="text-2xl text-muted-foreground">{currentNetwork.currency}</span>
+                <span className="text-2xl text-muted-foreground">
+                  {currentNetwork.currency || 'ETH'}
+                </span>
               </div>
-              <p className="text-muted-foreground text-sm mt-2">
+              {/* <p className="text-muted-foreground text-sm mt-2">
                 ≈ ${balanceUSD}
-              </p>
+              </p> */}
             </div>
 
             {/* Action Buttons */}
@@ -163,7 +174,9 @@ export default function DashboardPage() {
                   <Copy size={18} className="text-accent" />
                 </button>
               </div>
-              {copied && <p className="text-xs text-accent mt-2">Copied!</p>}
+              {copied && (
+                <p className="text-xs text-accent mt-2">Copied!</p>
+              )}
             </div>
           </div>
         </Card>
@@ -181,11 +194,15 @@ export default function DashboardPage() {
 
           {transactionsLoading ? (
             <Card className="bg-card border-border p-4">
-              <p className="text-muted-foreground text-center py-8">Loading transactions...</p>
+              <p className="text-muted-foreground text-center py-8">
+                Loading transactions...
+              </p>
             </Card>
           ) : recentTransactions.length === 0 ? (
             <Card className="bg-card border-border p-4">
-              <p className="text-muted-foreground text-center py-8">No transactions yet</p>
+              <p className="text-muted-foreground text-center py-8">
+                No transactions yet
+              </p>
             </Card>
           ) : (
             <div className="space-y-2">
@@ -194,11 +211,13 @@ export default function DashboardPage() {
                   <Card className="bg-card border-border p-4 hover:border-primary transition cursor-pointer">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg ${
-                          tx.type === 'received'
-                            ? 'bg-success/10 text-success'
-                            : 'bg-primary/10 text-primary'
-                        }`}>
+                        <div
+                          className={`p-2 rounded-lg ${
+                            tx.type === 'received'
+                              ? 'bg-success/10 text-success'
+                              : 'bg-primary/10 text-primary'
+                          }`}
+                        >
                           {tx.type === 'received' ? (
                             <TrendingDown size={20} />
                           ) : (
@@ -218,9 +237,14 @@ export default function DashboardPage() {
                       </div>
                       <div className="text-right">
                         <p className="font-medium">
-                          {tx.type === 'received' ? '+' : '-'}{parseFloat(tx.value).toFixed(4)} {currentNetwork.currency}
+                          {tx.type === 'received' ? '+' : '-'}
+                          {parseFloat(tx.value || '0').toFixed(4)}{' '}
+                          {currentNetwork.currency || 'ETH'}
                         </p>
-                        <ExternalLink size={14} className="text-muted-foreground mt-1 ml-auto" />
+                        <ExternalLink
+                          size={14}
+                          className="text-muted-foreground mt-1 ml-auto"
+                        />
                       </div>
                     </div>
                   </Card>

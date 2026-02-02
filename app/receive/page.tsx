@@ -1,20 +1,26 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { ArrowLeft, Copy } from 'lucide-react'
+import { useState, useContext } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Copy } from "lucide-react";
+import { WalletContext } from "@/lib/wallet-context";
 
-const WALLET_ADDRESS = '0x742d35Cc6634C0532925a3b844Bc9e7595f42bE'
+let WALLET_ADDRESS = "";
 
 export default function ReceivePage() {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
+  const context = useContext(WalletContext);
+
+  const { address } = context || {};
+
+  WALLET_ADDRESS = address || "";
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(WALLET_ADDRESS)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+    navigator.clipboard.writeText(WALLET_ADDRESS);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <main className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
@@ -22,13 +28,19 @@ export default function ReceivePage() {
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <Link href="/dashboard">
-            <Button variant="ghost" size="icon" className="hover:bg-input text-foreground">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-input text-foreground"
+            >
               <ArrowLeft size={20} />
             </Button>
           </Link>
           <div>
             <h1 className="text-3xl font-bold text-foreground">Receive</h1>
-            <p className="text-muted-foreground text-sm">Share your wallet address</p>
+            <p className="text-muted-foreground text-sm">
+              Share your wallet address
+            </p>
           </div>
         </div>
 
@@ -41,8 +53,12 @@ export default function ReceivePage() {
                 <div className="text-5xl mb-2">█ █ █</div>
                 <div className="text-5xl mb-2">█ █ █</div>
                 <div className="text-5xl mb-2">█ █ █</div>
-                <p className="text-xs text-muted-foreground mt-4">QR Code Placeholder</p>
-                <p className="text-xs text-muted-foreground">In a real app, a QR code would be generated here</p>
+                <p className="text-xs text-muted-foreground mt-4">
+                  QR Code Placeholder
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  In a real app, a QR code would be generated here
+                </p>
               </div>
             </div>
             <p className="text-xs text-muted-foreground text-center mt-3">
@@ -62,7 +78,9 @@ export default function ReceivePage() {
 
           {/* Address Display */}
           <div className="mb-6">
-            <label className="text-sm font-medium text-foreground mb-2 block">Your Address</label>
+            <label className="text-sm font-medium text-foreground mb-2 block">
+              Your Address
+            </label>
             <div className="bg-background border border-border rounded-lg p-4 font-mono text-sm text-foreground break-all">
               {WALLET_ADDRESS}
             </div>
@@ -74,24 +92,28 @@ export default function ReceivePage() {
             className="w-full flex items-center justify-center gap-2 px-4 py-3 mb-6 bg-primary hover:bg-blue-600 text-primary-foreground rounded-lg font-medium transition"
           >
             <Copy size={18} />
-            <span>{copied ? 'Address Copied!' : 'Copy Address'}</span>
+            <span>{copied ? "Address Copied!" : "Copy Address"}</span>
           </button>
 
           {/* Network Warning */}
           <div className="p-3 bg-blue-500/10 border border-primary/30 rounded-lg">
-            <p className="text-xs text-secondary-foreground leading-relaxed">
-              <strong>Network:</strong> Make sure the sender is using the Ethereum Mainnet. Tokens sent from other networks may be lost.
+            <p className="text-xs  leading-relaxed">
+              <strong>Network:</strong> Make sure the sender is using the
+              Ethereum Mainnet. Tokens sent from other networks may be lost.
             </p>
           </div>
 
           {/* Footer Link */}
           <Link href="/dashboard" className="block mt-8">
-            <Button variant="outline" className="w-full border-border text-foreground hover:bg-input bg-transparent">
+            <Button
+              variant="outline"
+              className="w-full border-border text-foreground hover:bg-input bg-transparent"
+            >
               Back to Dashboard
             </Button>
           </Link>
         </div>
       </div>
     </main>
-  )
+  );
 }

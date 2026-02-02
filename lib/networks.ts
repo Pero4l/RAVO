@@ -81,29 +81,59 @@
 // export { NETWORKS, getProvider };
 
 
-export type Network = 'sepolia' | 'mainnet'
+// export type Network = 'sepolia' | 'mainnet'
 
-export const DEFAULT_NETWORK: Network = 'sepolia'
+// export const DEFAULT_NETWORK: Network = 'sepolia'
 
-export const NETWORKS: Record<Network, {
-  id: Network
+// export const NETWORKS: Record<Network, {
+//   id: Network
+//   name: string
+//   chainId: number
+//   rpcUrl: string
+//   symbol: string
+// }> = {
+//   sepolia: {
+//     id: 'sepolia',
+//     name: 'Sepolia Testnet',
+//     chainId: 11155111,
+//     rpcUrl: 'https://eth-sepolia.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h',
+//     symbol: 'ETH',
+//   },
+//   mainnet: {
+//     id: 'mainnet',
+//     name: 'Ethereum Mainnet',
+//     chainId: 1,
+//     rpcUrl: 'https://eth-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h',
+//     symbol: 'ETH',
+//   },
+// }
+
+export type NetworkId = 'sepolia' | 'mainnet'
+
+export interface Network {
+  id: NetworkId
   name: string
   chainId: number
   rpcUrl: string
-  symbol: string
-}> = {
+  currency: string
+  icon?: any
+}
+
+export const NETWORKS: Record<NetworkId, Network> = {
   sepolia: {
     id: 'sepolia',
     name: 'Sepolia Testnet',
     chainId: 11155111,
     rpcUrl: 'https://eth-sepolia.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h',
-    symbol: 'ETH',
+    currency: 'ETH',
   },
   mainnet: {
     id: 'mainnet',
     name: 'Ethereum Mainnet',
     chainId: 1,
     rpcUrl: 'https://eth-mainnet.g.alchemy.com/v2/qEfTkffmk6tbZu65W8y6h',
-    symbol: 'ETH',
+    currency: 'ETH',
   },
 }
+
+export const DEFAULT_NETWORK = NETWORKS.sepolia
